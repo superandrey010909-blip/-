@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тюремные касты - Иерархия заключенных</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #000000;
+            --secondary-color: #ffffff;
+            --accent-color: #8b0000;
+            --text-color: #f0f0f0;
+            --card-bg: rgba(40, 40, 40, 0.8);
+        }
+
+        body {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+     
+        .droplets {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .droplet {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 8s infinite ease-in-out;
+            transition: transform 0.5s ease-out;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.7;
+            }
+            25% {
+                transform: translate(20px, -30px) scale(1.1);
+                opacity: 0.5;
+            }
+            50% {
+                transform: translate(-15px, -60px) scale(0.9);
+                opacity: 0.8;
+            }
+            75% {
+                transform: translate(25px, -40px) scale(1.05);
+                opacity: 0.6;
+            }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        .main-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 70vh;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .main-text {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .secondary-text {
+            font-size: 1.5rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .action-btn {
+            background: transparent;
+            color: var(--text-color);
+            border: 2px solid var(--secondary-color);
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 20px;
+        }
+
+        .action-btn:hover {
+            background: var(--secondary-color);
+            color: var(--primary-color);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: var(--text-color);
+            border: 2px solid var(--secondary-color);
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-btn:hover {
+            background: var(--secondary-color);
+            color: var(--primary-color);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .nav-btn.active {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .page {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page h2 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+
+        .page h3 {
+            font-size: 1.5rem;
+            margin: 25px 0 15px;
+            color: var(--accent-color);
+        }
+
+        .page p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .page ul {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        .page li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+      
+        .intro {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 1.2rem;
+            line-height: 1.8;
+        }
+
+        .caste-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .caste-card {
+            background: rgba(50, 50, 50, 0.7);
+            border-radius: 10px;
+            padding: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .caste-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .caste-card h3 {
+            margin-bottom: 10px;
+            color: var(--secondary-color);
+        }
+
+        .caste-card p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .main-text {
+                font-size: 2.5rem;
+            }
+            
+            .nav-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-btn {
+                width: 80%;
+            }
+            
+            .caste-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="droplets" id="dropletsContainer"></div>
+
+    <div class="main-screen" id="mainScreen">
+        <div class="main-text">вечер в хату</div>
+        <div class="secondary-text">хочешь узнать про касты?</div>
+        <button class="action-btn" id="exploreBtn">тебе сюда!</button>
+    </div>
+
+    <div class="content-section" id="contentSection" style="display: none;">
+        <div class="container">
+            <header>
+                <h1>Тюремные Касты</h1>
+                <p class="subtitle">Иерархия и социальная структура в местах лишения свободы</p>
+            </header>
+
+            <div class="nav-container">
+                <button class="nav-btn active" data-page="home">Главная</button>
+                <button class="nav-btn" data-page="blatnye">Блатные</button>
+                <button class="nav-btn" data-page="muzhiki">Мужики</button>
+                <button class="nav-btn" data-page="kozly">Козлы</button>
+                <button class="nav-btn" data-page="petuhi">Петухи</button>
+                <button class="nav-btn" data-page="cherti">Черти</button>
+            </div>
+
+            <div id="home" class="page active">
+                <h2>Тюремная иерархия</h2>
+                <p class="intro">
+                    В тюремной системе существует строгая иерархия, определяющая права, обязанности и статус каждого заключенного. 
+                    Эта система формировалась десятилетиями и имеет свои неписаные законы и традиции.
+                </p>
+                
+                <h3>Основные касты в тюремной иерархии:</h3>
+                <div class="caste-grid">
+                    <div class="caste-card" data-page="blatnye">
+                        <h3>Блатные</h3>
+                        <p>Высшая каста, "аристократия" тюремного мира. Имеют наибольшие привилегии и власть.</p>
+                    </div>
+                    <div class="caste-card" data-page="muzhiki">
+                        <h3>Мужики</h3>
+                        <p>Основная масса заключенных, нейтральная прослойка, соблюдающая тюремные законы.</p>
+                    </div>
+                    <div class="caste-card" data-page="kozly">
+                        <h3>Козлы</h3>
+                        <p>Сотрудничающие с администрацией заключенные. Презираются другими кастами.</p>
+                    </div>
+                    <div class="caste-card" data-page="petuhi">
+                        <h3>Петухи</h3>
+                        <p>Низшая каста, подвергающаяся унижениям и ограничениям в правах.</p>
+                    </div>
+                    <div class="caste-card" data-page="cherti">
+                        <h3>Черти</h3>
+                        <p>Обслуживающий персонал, выполняющий самую грязную работу.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="blatnye" class="page">
+                <h2>Блатные</h2>
+                <p>Блатные (или "воры в законе") — высшая каста в тюремной иерархии. Они являются хранителями "воровских понятий" и следят за соблюдением неписаных тюремных законов.</p>
+                
+                <h3>Характеристики:</h3>
+                <ul>
+                    <li>Не сотрудничают с администрацией</li>
+                    <li>Не работают на тюремных производствах</li>
+                    <li>Имеют право разрешать конфликты между заключенными</li>
+                    <li>Распределяют материальные ресурсы среди заключенных</li>
+                    <li>Могут накладывать санкции на нарушителей тюремных законов</li>
+                </ul>
+                
+                <h3>Обязанности:</h3>
+                <ul>
+                    <li>Поддержание порядка по "понятиям"</li>
+                    <li>Защита слабых от произвола</li>
+                    <li>Соблюдение и передача воровских традиций</li>
+                    <li>Контроль за справедливым распределением передач</li>
+                </ul>
+                
+                <h3>Ограничения:</h3>
+                <ul>
+                    <li>Не могут иметь семьи на воле</li>
+                    <li>Не могут владеть недвижимостью</li>
+                    <li>Не могут работать по найму</li>
+                    <li>Обязаны отчислять часть доходов в "общак"</li>
+                </ul>
+            </div>
+
+            <div id="muzhiki" class="page">
+                <h2>Мужики</h2>
+                <p>Мужики — основная масса заключенных, нейтральная прослойка, которая соблюдает тюремные законы, но не участвует активно в управлении жизнью зоны.</p>
+                
+                <h3>Характеристики:</h3>
+                <ul>
+                    <li>Соблюдают тюремные законы, но не являются их активными проводниками</li>
+                    <li>Могут работать на тюремных производствах</li>
+                    <li>Имеют право на личную жизнь и переписку с родными</li>
+                    <li>Могут отбывать срок, не вовлекаясь в тюремные "разборки"</li>
+                </ul>
+                
+                <h3>Права:</h3>
+                <ul>
+                    <li>Право на защиту со стороны блатных</li>
+                    <li>Право на получение передач</li>
+                    <li>Право на переписку и свидания</li>
+                    <li>Право на личное имущество (в пределах разрешенного)</li>
+                </ul>
+                
+                <h3>Обязанности:</h3>
+                <ul>
+                    <li>Соблюдение тюремных законов</li>
+                    <li>Уважение к представителям высших каст</li>
+                    <li>Выполнение установленных правил поведения</li>
+                </ul>
+            </div>
+
+            <div id="kozly" class="page">
+                <h2>Козлы</h2>
+                <p>Козлы — заключенные, сотрудничающие с администрацией тюрьмы. Они занимают различные должности (бригадиры, дневальные и т.д.) и помогают администрации в управлении жизнью зоны.</p>
+                
+                <h3>Характеристики:</h3>
+                <ul>
+                    <li>Сотрудничают с администрацией</li>
+                    <li>Занимают привилегированные должности</li>
+                    <li>Имеют определенные льготы от администрации</li>
+                    <li>Презираются другими заключенными</li>
+                </ul>
+                
+                <h3>Обязанности:</h3>
+                <ul>
+                    <li>Выполнение поручений администрации</li>
+                    <li>Контроль за работой других заключенных</li>
+                    <li>Поддержание порядка по указанию администрации</li>
+                    <li>Составление отчетов о происшествиях</li>
+                </ul>
+                
+                <h3>Ограничения:</h3>
+                <ul>
+                    <li>Не могут общаться с блатными на равных</li>
+                    <li>Ограничены в правах по тюремным понятиям</li>
+                    <li>Не могут претендовать на уважение основной массы заключенных</li>
+                    <li>Часто подвергаются давлению со стороны других каст</li>
+                </ul>
+            </div>
+
+            <div id="petuhi" class="page">
+                <h2>Петухи</h2>
+                <p>Петухи — низшая каста в тюремной иерархии, подвергающаяся постоянным унижениям и ограничениям в правах. Обычно в эту касту попадают за серьезные нарушения тюремных законов или за определенные виды преступлений.</p>
+                
+                <h3>Характеристики:</h3>
+                <ul>
+                    <li>Занимают самое низкое положение в иерархии</li>
+                    <li>Подвергаются постоянным унижениям</li>
+                    <li>Выполняют самую грязную работу</li>
+                    <li>Имеют серьезные ограничения в правах</li>
+                </ul>
+                
+                <h3>Ограничения:</h3>
+                <ul>
+                    <li>Не могут прикасаться к вещам других заключенных</li>
+                    <li>Используют отдельную посуду</li>
+                    <li>Не могут первыми заходить в помещение</li>
+                    <li>Обязаны выполнять любые приказы представителей высших каст</li>
+                    <li>Не имеют права голоса при решении общих вопросов</li>
+                </ul>
+                
+                <h3>Причины попадания в касту:</h3>
+                <ul>
+                    <li>Серьезные нарушения тюремных законов</li>
+                    <li>Сексуальные преступления</li>
+                    <li>Сотрудничество со следствием в ущерб другим заключенным</li>
+                    <li>Долги перед тюремным сообществом</li>
+                </ul>
+            </div>
+
+            <div id="cherti" class="page">
+                <h2>Черти</h2>
+                <p>Черти — обслуживающий персонал в тюрьме, выполняющий самую грязную и непрестижную работу. Обычно это заключенные, которые не смогли занять более высокое положение в иерархии.</p>
+                
+                <h3>Характеристики:</h3>
+                <ul>
+                    <li>Выполняют самую грязную работу</li>
+                    <li>Занимают низкое положение в иерархии</li>
+                    <li>Часто используются как "обслуга" для высших каст</li>
+                    <li>Имеют минимальные права и привилегии</li>
+                </ul>
+                
+                <h3>Обязанности:</h3>
+                <ul>
+                    <li>Уборка помещений</li>
+                    <li>Мытье полов</li>
+                    <li>Вынос отходов</li>
+                    <li>Выполнение поручений высших каст</li>
+                </ul>
+                
+                <h3>Отношение других каст:</h3>
+                <ul>
+                    <li>Блатные — используют как обслуживающий персонал</li>
+                    <li>Мужики — относятся нейтрально, но держат дистанцию</li>
+                    <li>Козлы — могут отдавать приказы в рамках своих полномочий</li>
+                    <li>Петухи — единственная каста, с которой черти могут общаться на равных</li>
+                </ul>
+            </div>
+
+            <footer>
+                <p>Информационный ресурс о тюремных кастах и иерархии | © 2023</p>
+                <p>Внимание: информация предоставлена в ознакомительных целях на будущее, ведь если не сидел - не мужик! </p>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        const dropletsContainer = document.getElementById('dropletsContainer');
+        const dropletCount = 25;
+
+        for (let i = 0; i < dropletCount; i++) {
+            const droplet = document.createElement('div');
+            droplet.className = 'droplet';
+            
+            const size = Math.random() * 60 + 30;
+            droplet.style.width = `${size}px`;
+            droplet.style.height = `${size}px`;
+            
+            droplet.style.left = `${Math.random() * 95}%`;
+            droplet.style.top = `${Math.random() * 95}%`;
+            
+            droplet.style.animationDelay = `${Math.random() * 20}s`;
+            
+            droplet.style.animationDuration = `${Math.random() * 4 + 6}s`;
+            
+            dropletsContainer.appendChild(droplet);
+        }
+
+        const mainScreen = document.getElementById('mainScreen');
+        const contentSection = document.getElementById('contentSection');
+        const exploreBtn = document.getElementById('exploreBtn');
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const pages = document.querySelectorAll('.page');
+        const casteCards = document.querySelectorAll('.caste-card');
+
+        exploreBtn.addEventListener('click', () => {
+            mainScreen.style.display = 'none';
+            contentSection.style.display = 'block';
+            
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        function showPage(pageId) {
+            
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            document.getElementById(pageId).classList.add('active');
+            
+            navButtons.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-page') === pageId) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        navButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const pageId = button.getAttribute('data-page');
+                showPage(pageId);
+            });
+        });
+
+        casteCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const pageId = card.getAttribute('data-page');
+                showPage(pageId);
+            });
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+            
+            document.querySelectorAll('.droplet').forEach(droplet => {
+                const rect = droplet.getBoundingClientRect();
+                const dropletX = rect.left + rect.width / 2;
+                const dropletY = rect.top + rect.height / 2;
+                
+                const distance = Math.sqrt(
+                    Math.pow(mouseX - dropletX, 2) + 
+                    Math.pow(mouseY - dropletY, 2)
+                );
+                
+                if (distance < 150) {
+                    const angle = Math.atan2(dropletY - mouseY, dropletX - mouseX);
+                    const force = (150 - distance) / 3;
+                    
+                    const moveX = Math.cos(angle) * force;
+                    const moveY = Math.sin(angle) * force;
+                    
+                    droplet.style.transform = `translate(${moveX}px, ${moveY}px)`;
+                }
+            });
+        });
+
+        exploreBtn.addEventListener('mouseenter', () => {
+            document.querySelectorAll('.droplet').forEach(drop => {
+                drop.style.animationDuration = '3s';
+            });
+        });
+        
+        exploreBtn.addEventListener('mouseleave', () => {
+            document.querySelectorAll('.droplet').forEach(drop => {
+                drop.style.animationDuration = '6s';
+            });
+        });
+    </script>
+</body>
+</html>
